@@ -13,36 +13,33 @@ function inputDir(): string {
 }
 
 function outputDir(): string {
+  const env = process.env.MAKEFUN_OUTPUT_DIR;
+  if (env && env.trim().length > 0) return env;
   return "/output";
 }
 
-function readPrompt(): string {
+function readInput(): string {
   const dir = inputDir();
-  const candidates = ["prompt.txt", "prompt.md", "input.txt", "task.txt"];
-  for (const name of candidates) {
-    const p = join(dir, name);
-    if (existsSync(p)) {
-      try {
-        return readFileSync(p, "utf8").trim();
-      } catch {
-        /* try next */
-      }
-    }
-  }
-  return "";
-}
-
-function main(): void {
-  const prompt = readPrompt();
-  const payload = { line: LINE, prompt };
-  const outDir = outputDir();
+  if (!existsSync(dir)) return "";
   try {
-    mkdirSync(outDir, { recursive: true });
+    const entries = readFileSync(join(dir, "prompt.txt"), "utf8");
+    return entries.trim();
   } catch {
-    /* directory may already exist */
+    return "";
   }
-  writeFileSync(join(outDir, "entry.txt"), LINE + "\n", "utf8");
-  writeFileSync(join(outDir, "payload.json"), JSON.stringify(payload, null, 2) + "\n", "utf8");
 }
 
-main();
+function writeOutput(text: string): void {
+  const dir = outputDir();
+  if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "entry.txt"), text + "\n", "utf8");
+  writeFileSync(
+    join(dir, "entry.json"),
+    JSON.stringify({ line: text, bytes: Buffer.byteLength(text, "utf8") }) + "\n",
+    "utf8"
+  );
+}
+
+const prompt = readInput();
+const line = prompt ? prompt : LINE;
+writeOutput(line);
