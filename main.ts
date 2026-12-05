@@ -18,28 +18,20 @@ function outputDir(): string {
   return "/output";
 }
 
-function readInput(): string {
+function readPrompt(): string {
   const dir = inputDir();
-  if (!existsSync(dir)) return "";
-  try {
-    const entries = readFileSync(join(dir, "prompt.txt"), "utf8");
-    return entries.trim();
-  } catch {
-    return "";
+  const file = join(dir, "prompt.txt");
+  if (existsSync(file)) {
+    return readFileSync(file, "utf8").trim();
   }
+  return "";
 }
 
-function writeOutput(text: string): void {
+function writeOutputs(prompt: string): void {
   const dir = outputDir();
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, "entry.txt"), text + "\n", "utf8");
-  writeFileSync(
-    join(dir, "entry.json"),
-    JSON.stringify({ line: text, bytes: Buffer.byteLength(text, "utf8") }) + "\n",
-    "utf8"
-  );
+  writeFileSync(join(dir, "line.txt"), LINE + "\n", "utf8");
+  writeFileSync(join(dir, "payload.json"), JSON.stringify({ line: LINE, prompt }), "utf8");
 }
 
-const prompt = readInput();
-const line = prompt ? prompt : LINE;
-writeOutput(line);
+writeOutputs(readPrompt());
