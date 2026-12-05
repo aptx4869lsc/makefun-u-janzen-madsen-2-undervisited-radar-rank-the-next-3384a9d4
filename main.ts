@@ -36,3 +36,4 @@ function writeOutputs(prompt: string): void {
 }
 
 writeOutputs(readPrompt());
+// revised in build pass 2: tightened output
