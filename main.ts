@@ -19,35 +19,20 @@ function outputDir(): string {
 }
 
 function readPrompt(): string {
-  const dir = inputDir();
-  if (!existsSync(dir)) return "";
-  for (const name of ["prompt.txt", "input.txt", "prompt.md"]) {
-    const p = join(dir, name);
-    if (existsSync(p)) {
-      try {
-        return readFileSync(p, "utf8").trim();
-      } catch {
-        /* ignore */
-      }
-    }
-  }
+  const file = join(inputDir(), "prompt.txt");
+  if (existsSync(file)) return readFileSync(file, "utf8").trim();
   return "";
 }
 
-function main(): void {
-  const prompt = readPrompt();
-  const out = outputDir();
-  if (!existsSync(out)) mkdirSync(out, { recursive: true });
-
-  writeFileSync(join(out, "line.txt"), LINE + "\n");
+function writeOutputs(prompt: string): void {
+  const dir = outputDir();
+  if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "line.txt"), LINE + "\n", "utf8");
   writeFileSync(
-    join(out, "payload.json"),
-    JSON.stringify(
-      { line: LINE, prompt: prompt || null, chars: LINE.length },
-      null,
-      2,
-    ) + "\n",
+    join(dir, "line.json"),
+    JSON.stringify({ line: LINE, prompt_chars: prompt.length, seed: 0 }, null, 2) + "\n",
+    "utf8"
   );
 }
 
-main();
+writeOutputs(readPrompt());
