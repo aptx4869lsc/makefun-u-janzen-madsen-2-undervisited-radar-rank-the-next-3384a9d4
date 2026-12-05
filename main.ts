@@ -1,5 +1,4 @@
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { writeFileSync, mkdirSync } from "node:fs";
 
 const LINE =
   "You call it a breakout; Roblox calls it a Tuesday, and the game you're " +
@@ -19,21 +18,26 @@ function outputDir(): string {
 }
 
 function readPrompt(): string {
-  const file = join(inputDir(), "prompt.txt");
-  if (existsSync(file)) return readFileSync(file, "utf8").trim();
-  return "";
+  try {
+    const p = inputDir();
+    const f = p + "/prompt.txt";
+    return readFileSync(f, "utf8");
+  } catch {
+    return "";
+  }
 }
 
-function writeOutputs(prompt: string): void {
-  const dir = outputDir();
-  if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, "line.txt"), LINE + "\n", "utf8");
-  writeFileSync(
-    join(dir, "line.json"),
-    JSON.stringify({ line: LINE, prompt_chars: prompt.length, seed: 0 }, null, 2) + "\n",
-    "utf8"
-  );
+function main(): void {
+  const prompt = readPrompt();
+  const payload = {
+    line: LINE,
+    prompt: prompt.trim(),
+    chars: LINE.length,
+  };
+  const out = outputDir();
+  mkdirSync(out, { recursive: true });
+  writeFileSync(out + "/entry.json", JSON.stringify(payload, null, 2) + "\n");
+  writeFileSync(out + "/entry.txt", LINE + "\n");
 }
 
-writeOutputs(readPrompt());
-// revised in build pass 2: tightened output
+main();
